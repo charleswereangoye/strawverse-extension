@@ -29,6 +29,7 @@ function build() {
     '"use strict";',
     "",
     'const cheerio = require("cheerio");',
+    'const crypto = require("crypto");',
     'const { URL } = require("url");',
     "",
   ];
@@ -36,8 +37,9 @@ function build() {
   for (const file of modules) {
     let content = fs.readFileSync(path.join(srcDir, file), "utf8");
     content = content
-      .replace(/^const\s+cheerio\s*=\s*require\(["']cheerio["']\);\s*\n/m, "")
-      .replace(/^const\s+\{\s*URL\s*\}\s*=\s*require\(["']url["']\);\s*\n/m, "");
+      .replace(/^const\s+cheerio\s*=\s*require\(["']cheerio["']\);\s*\n/gm, "")
+      .replace(/^const\s+crypto\s*=\s*require\(["']crypto["']\);\s*\n/gm, "")
+      .replace(/^const\s+\{\s*URL\s*\}\s*=\s*require\(["']url["']\);\s*\n/gm, "");
     content = stripLocalRequires(content);
     if (file !== "index.js") {
       content = stripModuleExports(content);

@@ -9,6 +9,100 @@ function extractNumericId(slugOrId) {
   return match ? match[1] : null;
 }
 
+function slugToSearchQuery(slugOrId) {
+  if (!slugOrId) return "";
+  return String(slugOrId)
+    .replace(/^(yomi|anikoto):/, "")
+    .replace(/-\d+$/, "")
+    .replace(/-[a-z0-9]{5}$/i, "")
+    .replace(/-/g, " ")
+    .trim();
+}
+
+function normalizeTitleForMatch(str) {
+  if (!str) return "";
+  return String(str)
+    .toLowerCase()
+    .replace(/\b(\d+)(?:st|nd|rd|th)\s+season\b/g, "$1")
+    .replace(/\bseason\s+(\d+)\b/g, "$1")
+    .replace(/\bpart\s+(\d+)\b/g, "part $1")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function pickBestSearchMatch(results, candidateTitles = []) {
+  if (!Array.isArray(results) || results.length === 0) return null;
+
+  const normalizedTargets = candidateTitles
+    .map(normalizeTitleForMatch)
+    .filter(Boolean);
+  if (normalizedTargets.length === 0) return results[0];
+
+  const targetNumbers = new Set();
+  const targetHasSpecial = normalizedTargets.some((t) =>
+    /\b(ova|ona|special|specials|movie|recap)\b/.test(t),
+  );
+  for (const t of normalizedTargets) {
+    const nums = t.match(/\b\d+\b/g) || [];
+    nums.forEach((n) => targetNumbers.add(n));
+  }
+
+  let bestItem = null;
+  let bestScore = -Infinity;
+
+  for (const item of results) {
+    const candidates = [item.title, item.jpTitle, slugToSearchQuery(item.id)]
+      .map(normalizeTitleForMatch)
+      .filter(Boolean);
+
+    let itemScore = -Infinity;
+    for (const cand of candidates) {
+      for (const target of normalizedTargets) {
+        if (cand === target) {
+          itemScore = Math.max(itemScore, 1000);
+          continue;
+        }
+
+        const candTokens = new Set(cand.split(" ").filter(Boolean));
+        const targetTokens = new Set(target.split(" ").filter(Boolean));
+        let overlap = 0;
+        for (const tok of targetTokens) {
+          if (candTokens.has(tok)) overlap += 1;
+        }
+        const union = new Set([...candTokens, ...targetTokens]).size || 1;
+        let score = (overlap / union) * 100;
+
+        const candNums = cand.match(/\b\d+\b/g) || [];
+        if (targetNumbers.size > 0) {
+          const allTargetNumsPresent = [...targetNumbers].every((n) =>
+            candNums.includes(n),
+          );
+          score += allTargetNumsPresent ? 40 : -60;
+        } else if (candNums.length > 0) {
+          score -= 35;
+        }
+
+        const candHasSpecial = /\b(ova|ona|special|specials|movie|recap)\b/.test(
+          cand,
+        );
+        if (candHasSpecial !== targetHasSpecial) {
+          score -= 50;
+        }
+
+        itemScore = Math.max(itemScore, score);
+      }
+    }
+
+    if (itemScore > bestScore) {
+      bestScore = itemScore;
+      bestItem = item;
+    }
+  }
+
+  return bestItem || results[0];
+}
+
 function normalizeImageUrl(src, baseUrl = BASE_URL) {
   if (!src) return null;
   if (src.startsWith("//")) return `https:${src}`;
@@ -16,7 +110,7 @@ function normalizeImageUrl(src, baseUrl = BASE_URL) {
   return src;
 }
 
-function parseSearchResults(html, page = 1) {
+function parseSearchResults(html, page = 1, baseUrl = BASE_URL) {
   if (!html || typeof html !== "string") {
     return { results: [], hasNextPage: false, currentPage: page };
   }
@@ -26,12 +120,15 @@ function parseSearchResults(html, page = 1) {
   const seen = new Set();
 
   $("div.item").each((_, el) => {
-    const link = $(el).find("a.name.d-title, .info a.name").first();
+    const link = $(el).find("a.name.d-title, .info a.name, .name.d-title").first();
     const href =
       link.attr("href") || $(el).find("a[href*='/watch/']").first().attr("href");
-    if (!href || !href.includes("/watch/")) return;
+    if (!href) return;
 
-    const id = href.replace(/^.*\/watch\//, "").replace(/^\/+/, "");
+    const id = href
+      .replace(/^.*\/watch\//, "")
+      .replace(/^\/+/, "")
+      .split("?")[0];
     if (!id || seen.has(id)) return;
     seen.add(id);
 
@@ -43,6 +140,7 @@ function parseSearchResults(html, page = 1) {
 
     const img = normalizeImageUrl(
       $(el).find(".poster img").attr("src") || $(el).find("img").attr("src"),
+      baseUrl,
     );
 
     const subCount =
@@ -56,6 +154,7 @@ function parseSearchResults(html, page = 1) {
     results.push({
       id,
       title,
+      jpTitle: link.attr("data-jp") || "",
       image: img,
       type,
       sub: subCount,
@@ -106,10 +205,11 @@ function parseYomiSearchResults(html, page = 1) {
   return { results, hasNextPage: false, currentPage: Number(page) || 1 };
 }
 
-function parseAnimeInfo(html, id) {
+function parseAnimeInfo(html, id, baseUrl = BASE_URL) {
   const info = {
     id,
     title: id,
+    jpTitle: "",
     image: null,
     description: "",
     type: "TV",
@@ -126,14 +226,14 @@ function parseAnimeInfo(html, id) {
     $("[data-id]").first().attr("data-id") ||
     extractNumericId(id);
 
-  info.title =
-    $('h1[itemprop="name"]').text().trim() ||
-    $("h1.title").first().text().trim() ||
-    id;
+  const titleEl = $('h1[itemprop="name"], h1.title').first();
+  info.title = titleEl.text().trim() || id;
+  info.jpTitle = titleEl.attr("data-jp") || "";
 
   info.image = normalizeImageUrl(
     $('img[itemprop="image"]').attr("src") ||
       $(".poster img").first().attr("src"),
+    baseUrl,
   );
 
   info.description =
@@ -162,8 +262,9 @@ function parseEpisodeList(ajaxResultHtml, animeId) {
   const episodes = [];
   const seen = new Set();
 
-  $("a[data-num], li a[data-ids]").each((_, el) => {
-    const numRaw = $(el).attr("data-num") || $(el).text().trim();
+  $("a[data-num], a[data-number], a[data-ids], li a[data-ids]").each((_, el) => {
+    const numRaw =
+      $(el).attr("data-num") || $(el).attr("data-number") || $(el).text().trim();
     const num = parseFloat(numRaw);
     const dataIds = $(el).attr("data-ids");
     if (!Number.isFinite(num) || !dataIds || seen.has(dataIds)) return;
@@ -172,12 +273,17 @@ function parseEpisodeList(ajaxResultHtml, animeId) {
     const epTitle =
       $(el).attr("title") || $(el).find(".d-title").text().trim() || "";
 
+    const langs = [];
+    if ($(el).attr("data-sub") === "1") langs.push("sub");
+    if ($(el).attr("data-dub") === "1") langs.push("dub");
+    if (langs.length === 0) langs.push("sub", "dub");
+
     episodes.push({
       id: `${animeId}|${dataIds}`,
       number: num,
       title: epTitle,
       isFiller: $(el).hasClass("filler"),
-      langs: ["sub", "dub"],
+      langs,
     });
   });
 
@@ -185,22 +291,52 @@ function parseEpisodeList(ajaxResultHtml, animeId) {
   return episodes;
 }
 
-function parseServerList(ajaxResultHtml, requestedCategory = null) {
+function isSupportedAniwavesServerName(name) {
+  const n = String(name || "").toLowerCase();
+  // Filter out non-HTTP SPA embeds (BYFMS / DGHG) that waste failover time
+  if (n.includes("byfms") || n.includes("dghg")) return false;
+  return true;
+}
+
+function parseServerList(ajaxResultHtml, requestedCategory = null, filterUnsupported = false) {
   if (!ajaxResultHtml || typeof ajaxResultHtml !== "string") return [];
   const $ = cheerio.load(ajaxResultHtml);
   const servers = [];
+  const seen = new Set();
 
-  $("[data-type] li[data-link-id]").each((_, el) => {
-    const type = (
-      $(el).closest("[data-type]").attr("data-type") || "sub"
-    ).toLowerCase();
+  $(
+    ".psps-links .item, .psps-links li, .type-server li, [data-type] li, li[data-link-id], li[data-id], .server-item",
+  ).each((_, el) => {
+    const parentWithType = $(el).closest("[data-type]");
+    let rawType =
+      $(el).attr("data-type") ||
+      (parentWithType.length ? parentWithType.attr("data-type") : "");
+
+    if (!rawType) {
+      const classBlob = [
+        $(el).attr("class") || "",
+        $(el).parent().attr("class") || "",
+        $(el).closest("[class]").attr("class") || "",
+      ].join(" ");
+      if (classBlob.includes("dub")) rawType = "dub";
+      else if (classBlob.includes("hsub")) rawType = "hsub";
+      else if (classBlob.includes("sub")) rawType = "sub";
+    }
+
+    const type = (rawType || "sub").toLowerCase();
+
     if (requestedCategory && type !== String(requestedCategory).toLowerCase()) {
       return;
     }
 
-    const linkId = $(el).attr("data-link-id");
-    const name = $(el).text().trim() || "Server";
+    const linkId = $(el).attr("data-link-id") || $(el).attr("data-id");
+    const name = $(el).text().trim() || $(el).find("a").text().trim() || "Server";
     if (!linkId) return;
+    const dedupeKey = `${type}:${linkId}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    if (filterUnsupported && !isSupportedAniwavesServerName(name)) return;
 
     servers.push({
       name,
@@ -215,10 +351,14 @@ function parseServerList(ajaxResultHtml, requestedCategory = null) {
 
 module.exports = {
   extractNumericId,
+  slugToSearchQuery,
+  normalizeTitleForMatch,
+  pickBestSearchMatch,
   normalizeImageUrl,
   parseSearchResults,
   parseYomiSearchResults,
   parseAnimeInfo,
   parseEpisodeList,
+  isSupportedAniwavesServerName,
   parseServerList,
 };

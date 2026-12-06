@@ -5,9 +5,12 @@ const path = require("path");
 
 const {
   extractNumericId,
+  slugToSearchQuery,
+  pickBestSearchMatch,
   parseSearchResults,
   parseAnimeInfo,
   parseEpisodeList,
+  isSupportedAniwavesServerName,
   parseServerList,
 } = require("../src/parser");
 const {
@@ -16,13 +19,35 @@ const {
   extractStreamFromHtml,
 } = require("../src/resolver");
 
-test("extractNumericId parses numeric and slug-based IDs", () => {
+test("extractNumericId and slugToSearchQuery parse slugs cleanly", () => {
   assert.strictEqual(extractNumericId("80637"), "80637");
   assert.strictEqual(
     extractNumericId("boku-no-hero-academia-3rd-season-80637"),
     "80637",
   );
   assert.strictEqual(extractNumericId("no-number-here"), null);
+  assert.strictEqual(
+    slugToSearchQuery("boku-no-hero-academia-3rd-season-80637"),
+    "boku no hero academia 3rd season",
+  );
+  assert.strictEqual(
+    slugToSearchQuery("anikoto:my-hero-academia-3-a1b2c"),
+    "my hero academia 3",
+  );
+});
+
+test("pickBestSearchMatch selects exact season match over base season or specials", () => {
+  const candidates = [
+    { id: "my-hero-academia-1", title: "My Hero Academia" },
+    { id: "my-hero-academia-3-specials", title: "My Hero Academia Season 3 Specials" },
+    { id: "my-hero-academia-3", title: "My Hero Academia 3", jpTitle: "Boku no Hero Academia 3rd Season" },
+  ];
+
+  const match = pickBestSearchMatch(candidates, [
+    "My Hero Academia Season 3",
+    "Boku no Hero Academia 3rd Season",
+  ]);
+  assert.strictEqual(match.id, "my-hero-academia-3");
 });
 
 test("parseSearchResults extracts anime items and deduplicates slugs", () => {
@@ -67,7 +92,7 @@ test("parseAnimeInfo extracts title, image, description, and genres", () => {
   assert.deepStrictEqual(info.genres, ["Action"]);
 });
 
-test("parseEpisodeList and parseServerList extract episodes and sub/dub servers", () => {
+test("parseEpisodeList and parseServerList extract episodes and filter unsupported servers", () => {
   const epHtml = `
     <ul>
       <li><a data-num="2" data-ids="80637&eps=2" title="Ep 2">2</a></li>
@@ -83,22 +108,28 @@ test("parseEpisodeList and parseServerList extract episodes and sub/dub servers"
 
   const srvHtml = `
     <div class="type" data-type="sub"><ul><li data-link-id="abc">Vidplay</li></ul></div>
-    <div class="type" data-type="dub"><ul><li data-link-id="def">BYFMS</li></ul></div>
+    <div class="type" data-type="dub"><ul><li data-link-id="def">BYFMS</li><li data-link-id="ghi">Vidplay</li></ul></div>
   `;
-  assert.strictEqual(parseServerList(srvHtml).length, 2);
-  assert.deepStrictEqual(parseServerList(srvHtml, "dub"), [
-    { name: "BYFMS", linkId: "def", type: "dub", lang: "dub" },
+  assert.strictEqual(isSupportedAniwavesServerName("BYFMS"), false);
+  assert.strictEqual(isSupportedAniwavesServerName("DGHG"), false);
+  assert.strictEqual(isSupportedAniwavesServerName("Vidplay"), true);
+  assert.strictEqual(parseServerList(srvHtml).length, 3);
+  assert.deepStrictEqual(parseServerList(srvHtml, "dub", true), [
+    { name: "Vidplay", linkId: "ghi", type: "dub", lang: "dub" },
   ]);
 });
 
 test("resolver helpers extract embed IDs, filter thumbnails, and find m3u8 URLs", () => {
   assert.strictEqual(normalizeEmbedId("/embed-1/abc123/"), "abc123");
   assert.deepStrictEqual(
-    filterSubtitles([
-      { file: "https://cdn/sprite.vtt", label: "Thumbnails", kind: "thumbnails" },
-      { file: "https://cdn/en.vtt", label: "English", kind: "captions" },
-    ]),
-    [{ url: "https://cdn/en.vtt", lang: "English", kind: "captions" }],
+    filterSubtitles(
+      [
+        { file: "https://cdn/sprite.vtt", label: "Thumbnails", kind: "thumbnails" },
+        { file: "/subs/en.vtt", label: "English", kind: "captions" },
+      ],
+      "https://megaplay.buzz/stream/s-2/12345/sub",
+    ),
+    [{ url: "https://megaplay.buzz/subs/en.vtt", lang: "English", kind: "captions" }],
   );
   assert.strictEqual(
     extractStreamFromHtml('const src = "https://cdn.example.com/master.m3u8?v=1";'),
@@ -111,13 +142,25 @@ test("built single-file extension exists, loads cleanly, and avoids forbidden mo
   assert.ok(fs.existsSync(builtPath), "extensions/Anime/senkaimon.js must exist");
   const code = fs.readFileSync(builtPath, "utf8");
 
-  for (const forbidden of ["child_process", "fs", "electron", "vm", "sqlite3"]) {
+  for (const forbidden of [
+    "child_process",
+    "cluster",
+    "worker_threads",
+    "fs",
+    "electron",
+    "vm",
+    "sqlite3",
+    "better-sqlite3",
+  ]) {
     const re = new RegExp(`require\\(['"]${forbidden}['"]\\)`);
     assert.ok(!re.test(code), `Built extension must not require ${forbidden}`);
   }
 
+  delete require.cache[require.resolve(builtPath)];
   const ext = require(builtPath);
   assert.strictEqual(ext.name, "senkaimon");
+  assert.strictEqual(ext.version, "1.1.0");
+  assert.ok(ext.domainAliases && typeof ext.domainAliases === "object");
   assert.strictEqual(typeof ext.SearchAnime, "function");
   assert.strictEqual(typeof ext.AnimeInfo, "function");
   assert.strictEqual(typeof ext.fetchEpisode, "function");

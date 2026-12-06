@@ -6,7 +6,7 @@
 
 | Name | Type | Version | Description |
 | :--- | :--- | :--- | :--- |
-| **senkaimon** | Anime | `1.0.0` | Anime search, episode listing, Sub/Dub server resolution, and multi-quality HLS stream extraction with fallback support. |
+| **senkaimon** | Anime | `1.1.0` | Anime search, episode listing, Sub/Dub server resolution, soft English captions, and multi-quality (`480p`/`720p`/`1080p`) HLS streams with cross-site failover. |
 
 ## Installation in StrawVerse
 
@@ -19,9 +19,9 @@
 
 ## Features
 
-- Searches and fetches full show metadata, episode lists, and Sub/Dub servers.
-- Resolves HLS (`.m3u8`) streams and subtitles while registering required `Referer` headers automatically.
-- Falls back across multiple video servers and includes a secondary search fallback if the primary site is unreachable.
+- Searches and fetches full show metadata, episode lists, and Sub/Dub servers across primary and mirror sources.
+- Resolves multi-quality HLS (`.m3u8`) streams (`480p`, `720p`, `1080p`) and soft `.vtt` English subtitles for both Sub and Dub playback.
+- Exports CDN domain aliases and `Referer` rules so StrawVerse downloads stay fast without hitting per-mirror rate limits.
 - Built into a single self-contained CommonJS file (`extensions/Anime/senkaimon.js`) that passes StrawVerse's extension security checks.
 
 ## Project Structure
