@@ -177,6 +177,7 @@ function parseEpisodeList(ajaxResultHtml, animeId) {
       number: num,
       title: epTitle,
       isFiller: $(el).hasClass("filler"),
+      langs: ["sub", "dub"],
     });
   });
 

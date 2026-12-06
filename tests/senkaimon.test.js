@@ -79,6 +79,7 @@ test("parseEpisodeList and parseServerList extract episodes and sub/dub servers"
   assert.strictEqual(eps[0].number, 1);
   assert.strictEqual(eps[0].isFiller, true);
   assert.strictEqual(eps[0].id, "boku-no-hero-academia-3rd-season-80637|80637&eps=1");
+  assert.deepStrictEqual(eps[0].langs, ["sub", "dub"]);
 
   const srvHtml = `
     <div class="type" data-type="sub"><ul><li data-link-id="abc">Vidplay</li></ul></div>
