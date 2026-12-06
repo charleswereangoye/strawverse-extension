@@ -1,0 +1,12 @@
+{
+  "name": "senkaimon-extension",
+  "version": "1.0.0",
+  "description": "Senkaimon anime provider extension for StrawVerse",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "author": "charleswereangoye",
+  "license": "MIT"
+}
