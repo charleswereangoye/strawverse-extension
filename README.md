@@ -1,6 +1,6 @@
-# StrawVerse Extension
+# Senkaimon
 
-Custom extension repository for [StrawVerse](https://github.com/TheYogMehta/StrawVerse), featuring **Senkaimon** (`senkaimon`), a Bleach-inspired anime streaming and download provider.
+**Senkaimon** is an anime streaming and download extension built for [StrawVerse](https://github.com/TheYogMehta/StrawVerse) (Windows, Linux, macOS, and Android). It adds anime search, episode listing, Sub/Dub server selection, and HLS stream resolution directly inside the StrawVerse app.
 
 ## Included Extensions
 
