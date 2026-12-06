@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1e132a" />
+      <stop offset="65%" stop-color="#0e0b16" />
+      <stop offset="100%" stop-color="#07050b" />
+    </radialGradient>
+    <radialGradient id="portalGlow" cx="50%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#ff2e5b" stop-opacity="0.75" />
+      <stop offset="45%" stop-color="#be123c" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#0e0b16" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706" />
+      <stop offset="50%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="crimsonGate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff335f" />
+      <stop offset="100%" stop-color="#9f1239" />
+    </linearGradient>
+    <linearGradient id="seamGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff1f2" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#fb7185" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app icon background -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="#2e1f42" stroke-width="6" />
+
+  <!-- Ambient Senkaimon spirit energy glow -->
+  <circle cx="256" cy="276" r="195" fill="url(#portalGlow)" />
+
+  <!-- Outer spirit ring -->
+  <circle cx="256" cy="276" r="168" fill="none" stroke="#f43f5e" stroke-opacity="0.32" stroke-width="4" stroke-dasharray="18 10" />
+
+  <!-- Top curved Kasagi beam -->
+  <path d="M 88 144 Q 256 172 424 144 L 414 172 Q 256 194 98 172 Z" fill="url(#goldBeam)" />
+  <!-- Secondary Nuki crossbeam -->
+  <rect x="122" y="200" width="268" height="20" rx="6" fill="url(#crimsonGate)" />
+
+  <!-- Left & Right main pillars -->
+  <rect x="150" y="168" width="28" height="236" rx="6" fill="url(#crimsonGate)" />
+  <rect x="334" y="168" width="28" height="236" rx="6" fill="url(#crimsonGate)" />
+
+  <!-- Pillar bases -->
+  <rect x="142" y="388" width="44" height="20" rx="5" fill="#181223" stroke="#f59e0b" stroke-width="3" />
+  <rect x="326" y="388" width="44" height="20" rx="5" fill="#181223" stroke="#f59e0b" stroke-width="3" />
+
+  <!-- Sliding Senkaimon gate panels slightly parted -->
+  <rect x="184" y="226" width="60" height="170" rx="4" fill="#161022" stroke="#f43f5e" stroke-width="3" />
+  <rect x="268" y="226" width="60" height="170" rx="4" fill="#161022" stroke="#f43f5e" stroke-width="3" />
+
+  <!-- Lattice bars on sliding doors -->
+  <line x1="204" y1="226" x2="204" y2="396" stroke="#be123c" stroke-width="2.5" stroke-opacity="0.7" />
+  <line x1="224" y1="226" x2="224" y2="396" stroke="#be123c" stroke-width="2.5" stroke-opacity="0.7" />
+  <line x1="288" y1="226" x2="288" y2="396" stroke="#be123c" stroke-width="2.5" stroke-opacity="0.7" />
+  <line x1="308" y1="226" x2="308" y2="396" stroke="#be123c" stroke-width="2.5" stroke-opacity="0.7" />
+
+  <!-- Bright central portal rift between the parted doors -->
+  <rect x="249" y="224" width="14" height="174" rx="7" fill="url(#seamGlow)" />
+
+  <!-- Subtle Hell Butterfly / spirit spark accents -->
+  <polygon points="256,96 266,112 256,128 246,112" fill="#fde68a" />
+  <circle cx="116" cy="274" r="5" fill="#fb7185" fill-opacity="0.85" />
+  <circle cx="396" cy="274" r="5" fill="#fb7185" fill-opacity="0.85" />
+  <circle cx="256" cy="432" r="4.5" fill="#fde68a" fill-opacity="0.9" />
+</svg>

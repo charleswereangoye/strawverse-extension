@@ -1,7 +1,7 @@
 {
-  "name": "senkaimon-extension",
+  "name": "strawverse-extension",
   "version": "1.0.0",
-  "description": "Senkaimon anime provider extension for StrawVerse",
+  "description": "StrawVerse Extension featuring the Senkaimon anime provider",
   "private": true,
   "scripts": {
     "build": "node scripts/build.js",
