@@ -94,38 +94,11 @@ async function resolveEchoVideoEmbed(embedUrl) {
   if (!streamUrl) return null;
 
   const playerReferer = `${urlObj.origin}/`;
-  let finalUrl = streamUrl;
-
-  // Unwrap single-variant master playlists so relative paths (e.g. /cdns/...)
-  // do not break players/proxies that mishandle root-relative HLS URIs.
-  if (finalUrl.includes(".m3u8")) {
-    try {
-      const m3u8Res = await client.get(finalUrl, {
-        headers: {
-          "User-Agent": USER_AGENT,
-          Referer: playerReferer,
-        },
-        timeout: DEFAULT_TIMEOUT_MS,
-        responseType: "text",
-      });
-      const body = typeof m3u8Res?.data === "string" ? m3u8Res.data : "";
-      if (body.includes("#EXT-X-STREAM-INF")) {
-        const variantLines = body
-          .split("\n")
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"));
-        if (variantLines.length === 1) {
-          finalUrl = new URL(variantLines[0], finalUrl).href;
-        }
-      }
-    } catch (_) {}
-  }
-
-  registerStreamHeaders(finalUrl, playerReferer);
+  registerStreamHeaders(streamUrl, playerReferer);
 
   return {
-    url: finalUrl,
-    isM3U8: streamUrl.includes(".m3u8") || finalUrl.includes(".m3u8"),
+    url: streamUrl,
+    isM3U8: true,
     headers: { Referer: playerReferer },
     subtitles: filterSubtitles(payload.tracks),
     intro: payload.intro || null,
