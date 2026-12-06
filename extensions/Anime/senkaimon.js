@@ -7,7 +7,7 @@ const { URL } = require("url");
 // --- config.js ---
 const BASE_URL = "https://aniwaves.tv";
 const FALLBACK_BASE_URL = "https://yomi.to";
-const DEFAULT_TIMEOUT_MS = 10000;
+const DEFAULT_TIMEOUT_MS = 15000;
 
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
