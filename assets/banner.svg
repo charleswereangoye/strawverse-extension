@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08060e" />
+      <stop offset="50%" stop-color="#170d26" />
+      <stop offset="100%" stop-color="#090610" />
+    </linearGradient>
+
+    <radialGradient id="centerAura" cx="50%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#ff2e5b" stop-opacity="0.52" />
+      <stop offset="45%" stop-color="#be123c" stop-opacity="0.22" />
+      <stop offset="80%" stop-color="#4c1d95" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#090610" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="goldBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <linearGradient id="crimsonGate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff3b6b" />
+      <stop offset="100%" stop-color="#be123c" />
+    </linearGradient>
+
+    <linearGradient id="seamGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#fda4af" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+
+    <linearGradient id="horizonLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#be123c" stop-opacity="0" />
+      <stop offset="28%" stop-color="#ff3b6b" stop-opacity="0.75" />
+      <stop offset="50%" stop-color="#fef08a" stop-opacity="1" />
+      <stop offset="72%" stop-color="#ff3b6b" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#be123c" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="wingLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff3b6b" stop-opacity="0" />
+      <stop offset="70%" stop-color="#ff3b6b" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="wingRight" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ff3b6b" stop-opacity="0" />
+      <stop offset="70%" stop-color="#ff3b6b" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0.95" />
+    </linearGradient>
+
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#ff3b6b" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded dark banner frame -->
+  <rect width="1200" height="260" rx="18" fill="url(#bgGrad)" />
+  <rect width="1200" height="260" rx="18" fill="url(#grid)" />
+  <rect x="1" y="1" width="1198" height="258" rx="17" fill="none" stroke="#ff3b6b" stroke-opacity="0.22" stroke-width="1.5" />
+
+  <!-- Top & bottom glowing trim -->
+  <rect x="140" y="0" width="920" height="2.5" fill="url(#horizonLine)" />
+  <rect x="220" y="257.5" width="760" height="2.5" fill="url(#horizonLine)" />
+
+  <!-- Central Senkaimon spirit aura -->
+  <ellipse cx="600" cy="138" rx="360" ry="118" fill="url(#centerAura)" />
+
+  <!-- Concentric portal rings behind gate -->
+  <circle cx="600" cy="134" r="92" fill="none" stroke="#ff3b6b" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 6" />
+  <circle cx="600" cy="134" r="114" fill="none" stroke="#fbbf24" stroke-opacity="0.14" stroke-width="1" />
+
+  <!-- Left & right horizon energy rails -->
+  <rect x="90" y="135" width="340" height="2" rx="1" fill="url(#wingLeft)" />
+  <rect x="170" y="148" width="242" height="1.2" rx="0.6" fill="url(#wingLeft)" opacity="0.6" />
+  <polygon points="442,130 450,136 442,142 434,136" fill="#fef08a" />
+
+  <rect x="770" y="135" width="340" height="2" rx="1" fill="url(#wingRight)" />
+  <rect x="788" y="148" width="242" height="1.2" rx="0.6" fill="url(#wingRight)" opacity="0.6" />
+  <polygon points="758,130 766,136 758,142 750,136" fill="#fef08a" />
+
+  <!-- Ambient spirit sparks -->
+  <polygon points="230,66 235,74 230,82 225,74" fill="#fef08a" opacity="0.75" />
+  <polygon points="348,192 352,198 348,204 344,198" fill="#ff3b6b" opacity="0.8" />
+  <polygon points="852,64 857,72 852,80 847,72" fill="#fef08a" opacity="0.75" />
+  <polygon points="964,188 968,194 964,200 960,194" fill="#ff3b6b" opacity="0.8" />
+  <circle cx="176" cy="108" r="2" fill="#fda4af" opacity="0.65" />
+  <circle cx="305" cy="52" r="1.6" fill="#ffffff" opacity="0.7" />
+  <circle cx="895" cy="206" r="1.8" fill="#fef08a" opacity="0.7" />
+  <circle cx="1024" cy="96" r="2" fill="#fda4af" opacity="0.65" />
+
+  <!-- Centered Senkaimon Gate Emblem -->
+  <g transform="translate(485, 15) scale(0.45)">
+    <!-- Top spirit diamond -->
+    <polygon points="256,16 274,44 256,72 238,44" fill="#fef08a" filter="url(#softGlow)" />
+
+    <!-- Top curved Kasagi gold beam -->
+    <path d="M 24 76 Q 256 124 488 76 L 470 126 Q 256 168 42 126 Z" fill="url(#goldBeam)" />
+
+    <!-- Secondary Nuki crossbeam -->
+    <rect x="70" y="160" width="372" height="30" rx="8" fill="url(#crimsonGate)" />
+
+    <!-- Main pillars -->
+    <rect x="106" y="114" width="44" height="352" rx="8" fill="url(#crimsonGate)" />
+    <rect x="362" y="114" width="44" height="352" rx="8" fill="url(#crimsonGate)" />
+
+    <!-- Sliding Senkaimon gate doors -->
+    <rect x="160" y="200" width="84" height="256" rx="6" fill="#140d21" stroke="#ff3b6b" stroke-width="5" />
+    <rect x="268" y="200" width="84" height="256" rx="6" fill="#140d21" stroke="#ff3b6b" stroke-width="5" />
+
+    <!-- Lattice bars -->
+    <line x1="188" y1="200" x2="188" y2="456" stroke="#e11d48" stroke-width="4" stroke-opacity="0.75" />
+    <line x1="216" y1="200" x2="216" y2="456" stroke="#e11d48" stroke-width="4" stroke-opacity="0.75" />
+    <line x1="296" y1="200" x2="296" y2="456" stroke="#e11d48" stroke-width="4" stroke-opacity="0.75" />
+    <line x1="324" y1="200" x2="324" y2="456" stroke="#e11d48" stroke-width="4" stroke-opacity="0.75" />
+
+    <!-- Glowing central portal rift -->
+    <rect x="246" y="198" width="20" height="260" rx="10" fill="url(#seamGlow)" filter="url(#softGlow)" />
+
+    <!-- Pillar bases -->
+    <rect x="94" y="446" width="68" height="28" rx="6" fill="#181223" stroke="#fbbf24" stroke-width="5" />
+    <rect x="350" y="446" width="68" height="28" rx="6" fill="#181223" stroke="#fbbf24" stroke-width="5" />
+  </g>
+</svg>

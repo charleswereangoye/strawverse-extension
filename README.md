@@ -1,6 +1,22 @@
-# Senkaimon
+<p align="center">
+  <img src="assets/banner.svg" alt="Senkaimon Banner" width="100%">
+</p>
 
-**Senkaimon** is an anime streaming and download extension built for [StrawVerse](https://github.com/TheYogMehta/StrawVerse) (Windows, Linux, macOS, and Android). It adds anime search, episode listing, Sub/Dub server selection, and HLS stream resolution directly inside the StrawVerse app.
+<h1 align="center">Senkaimon</h1>
+
+<p align="center">
+  Anime streaming and download extension built for <a href="https://github.com/TheYogMehta/StrawVerse"><b>StrawVerse</b></a> on Windows, Linux, macOS, and Android.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.1.0-e11d48?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/StrawVerse-11.1.0%2B-8b5cf6?style=flat-square" alt="StrawVerse 11.1.0+">
+  <img src="https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square" alt="MIT License">
+</p>
+
+---
+
+**Senkaimon** adds anime search, episode listing, Sub/Dub server selection, soft English captions, and multi-quality HLS stream resolution directly inside the StrawVerse app.
 
 ## Included Extensions
 
@@ -28,10 +44,12 @@
 
 ```text
 strawverse-extension/
+├── assets/banner.svg               # Centered header banner for GitHub README
 ├── extensions/Anime/senkaimon.js   # Built single-file extension loaded by StrawVerse
 ├── ico/
 │   ├── senkaimon.ico               # Provider icon used by StrawVerse
-│   └── senkaimon.png               # Source icon artwork
+│   ├── senkaimon.png               # Source icon artwork
+│   └── senkaimon.svg               # Vector source for the Senkaimon gate icon
 ├── marketplace.json                # StrawVerse marketplace manifest
 ├── scripts/build.js                # Bundles src/ into extensions/Anime/senkaimon.js
 ├── src/
